@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker-specific Refactorings</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Docker-specific Refactorings</h1>
+</header>
+<div class="container">
+<div class="refactoring">
+  <h2>Extract stage (Updated)</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Extract part of the existing build process into a new stage</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> In a data-processing pipeline class, if a method combines both data validation and data aggregation, you can extract the validation logic into a separate class or method called ValidationStage, which can be invoked as its own stage before aggregation.</div>
+</div>
+<div class="refactoring">
+  <h2>Inline stage</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Aggregate multi-stage building into a single stage by incorporating an existing image as a stage</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> If you have separate classes ParserStage and FormatterStage that are executed sequentially, you can inline their logic into a single class CombinedStage by composing or merging their methods to form one cohesive stage.</div>
+</div>
+<div class="refactoring">
+  <h2>Move stage</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Move a stage from a multi-stage context into another single stage context in a different Dockerfile</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Imagine a method processPayment nested inside a PaymentPipeline class; to reuse it in other pipelines you move it into its own PaymentStage class in a separate module, turning it into a single stage that can be composed elsewhere.</div>
+</div>
+<div class="refactoring">
+  <h2>Sort Instructions</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Order instructions sequence from the least frequently changing to the most frequently changing</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> When designing a data-processing routine, you might arrange stable operations (like static configuration) at the start of a method, followed by more dynamic operations (like reading user input) at the end, ensuring that changes to late-stage code don't invalidate cached results from earlier stages.</div>
+</div>
+<div class="refactoring">
+  <h2>Replace ADD instruction with COPY Instruction</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Replace ADD instruction with COPY Instruction when files or directories only need to be copied from host to container</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> If you have a general-purpose function fileOp that handles both copying and extracting archives, but your use-case only needs copying files, refactor by replacing calls to fileOp with a simpler copyFile function that avoids unnecessary extraction logic.</div>
+</div>
+<div class="refactoring">
+  <h2>Extract Run Instructions</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Extract RUN instruction commands into a separate script file</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> When a lengthy method executes a sequence of shell commands embedded as strings, extract these commands into a separate helper script or module (e.g., ShellScript.run()) and call that helper from the original method, improving readability and reuse.</div>
+</div>
+<div class="refactoring">
+  <h2>Inline Run Instructions</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Inline RUN instructions into a single RUN instruction using logical chaining</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> If two helper methods are called consecutively and each writes to a file, you can inline their contents into one method that performs both operations sequentially, akin to using && to chain commands in a single RUN instruction.</div>
+</div>
+<div class="refactoring">
+  <h2>Update Base Image</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Avoid using an unnecessary heavy image; replace a base image with a lighter one</li>
+    <li>Avoid building and downloading dependencies on top of the base image; use an existing image that already contains needed dependencies</li>
+    <li>If dependencies are fixed and a similar image exists, replace the base image with a larger prebuilt image containing those dependencies</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> When subclassing from a heavy parent class that brings in unused functionality, consider inheriting from a slimmer abstract base class that only provides the primitives you need.</div>
+  <div class="example"><strong>Example 2:</strong> Instead of instantiating a minimal base class and manually adding third-party libraries in your code, choose a subclass that already bundles those libraries, reducing duplication of setup logic.</div>
+  <div class="example"><strong>Example 3:</strong> If your current base class lacks certain fixed features you always need, swap it out for a more complete base class that already includes those features rather than implementing them yourself.</div>
+</div>
+<div class="refactoring">
+  <h2>Rename Image (Docker-compose)</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Set a relevant name and tag including necessary information of your image (e.g., version, software name)</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> If your class is named Processor, rename it to something more descriptive like OrderProcessor_V1 to communicate its purpose and version clearly to other developers.</div>
+</div>
+<div class="refactoring">
+  <h2>Rename Image (Dockerfile)</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Add or rename the image alias</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> In a configuration object, if a component is referred to by a long canonical name, define a shorter alias (e.g., PrimaryDatabase alias DBMain) so that references within your code remain concise and clear.</div>
+</div>
+<div class="refactoring">
+  <h2>Update RUN Instruction</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Reformat RUN instruction commands; split commands into multiple lines where each line represents a single option or argument; order options or arguments alphabetically and use a line continuation character</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> When calling a function with many parameters, format the call such that each argument appears on its own line and sorted alphabetically by parameter name; use a trailing comma to indicate continuation, making the invocation easier to read and edit.</div>
+</div>
+<div class="refactoring">
+  <h2>Update Base Image TAG</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Apply the DRY principle by setting a dynamic tag via an argument (ARG) so that changing a tag value does not require a new Dockerfile</li>
+    <li>Change a tag value or replace a latest tag with an explicit tag to improve reproducibility</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Define a single constant VERSION in your code and reference it wherever a version number is required; updating VERSION once automatically updates all references without modifying multiple files.</div>
+  <div class="example"><strong>Example 2:</strong> Instead of referencing an external library's "latest" version, specify an exact version number (e.g., v2.3.1) in your dependency configuration to avoid unexpected changes.</div>
+</div>
+<div class="refactoring">
+  <h2>Add ENV variable</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Add ENV variables to store useful system-wide values</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Define configuration constants at the class level (e.g., TIMEOUT_MS = 5000) rather than scattering literal values throughout methods, making it easier to tune values globally.</div>
+</div>
+<div class="refactoring">
+  <h2>Add ARG instruction</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Use dynamic instructions via ARG to apply the DRY principle and avoid creating multiple Dockerfiles for similar images</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Parameterize a function with arguments so that the same logic can adapt to different values instead of duplicating the function for each constant value; for example, pass a log level into a logger rather than having separate functions for debug and info modes.</div>
+</div>
+<div class="refactoring">
+  <h2>Extract Ports Attribute</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Extract the ports attribute into an override Docker-compose file</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Separate port configuration from the core service definition by moving it into a dedicated configuration object that can be replaced for different environments (development vs. production).</div>
+</div>
+<div class="refactoring">
+  <h2>Extract Volume Attribute</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Extract the volume attribute into an override Docker-compose file</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Move storage path configuration out of the main class into a separate configuration file or object so it can be overridden without modifying the service itself.</div>
+</div>
+<div class="refactoring">
+  <h2>Extract ENV Attribute</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Extract the environment (ENV) attribute into an override Docker-compose file or use a .env file</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Relocate environment-specific variables from code into an external configuration file loaded at runtime, enabling different deployments to supply their own values without code changes.</div>
+</div>
+<div class="refactoring">
+  <h2>Move Service</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Extract a service into an override Docker-compose file</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Take a nested service class out of a module and place it into its own module so that it can be extended or replaced for specific deployments.</div>
+</div>
+<div class="refactoring">
+  <h2>Rename Service</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Set a relevant name for the service</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Rename a generic Service class to EmailNotificationService to clearly convey its purpose to other developers.</div>
+</div>
+<div class="refactoring">
+  <h2>Rename Container</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Set a relevant name for the container</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Change an ambiguous variable name like c to userContainer to make its role clear in the code.</div>
+</div>
+<div class="refactoring">
+  <h2>Rename Volume</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Set a relevant name for the volume</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Rename a storage-related variable v to cacheVolume to explicitly indicate the type of data it stores.</div>
+</div>
+<div class="refactoring">
+  <h2>Add Extends attribute</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Add an extends attribute to inherit configuration from an existing service, avoiding duplication</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Define a base configuration class containing common settings and then let other configuration classes inherit from it instead of duplicating those settings.</div>
+</div>
+<div class="refactoring">
+  <h2>Reorder Services</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Order services based on their dependency order</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> When listing initialization functions, call those with no dependencies first, followed by those depending on earlier initializations to avoid runtime errors.</div>
+</div>
+<div class="refactoring">
+  <h2>Update Image TAG (Docker-compose)</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Change the tag value or replace the latest tag with an explicit tag</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Switch a dependency from referencing a "latest" version to specifying an exact version number to ensure repeatable deployments.</div>
+</div>
+<div class="refactoring">
+  <h2>Remove Pre-COPY Filesystem RUN Instructions (Updated)</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Remove RUN instructions that involve navigation commands (e.g., cd) and instead use absolute paths in COPY or leverage a working-directory specification</li>
+    <li>Remove RUN instructions used for creating directories before COPY since COPY can implicitly create the necessary directory structure</li>
+    <li>Replace RUN commands that modify permissions with using a built-in permission option on the copy command</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Instead of repeatedly changing directories within a script, specify absolute paths or set the working directory once at the start of the function so that subsequent operations know where to operate.</div>
+  <div class="example"><strong>Example 2:</strong> Avoid calling os.makedirs() before copying files when the copy operation automatically creates any missing directories.</div>
+  <div class="example"><strong>Example 3:</strong> Rather than invoking a separate function to change file permissions after copying data, pass a permission parameter to the copy function if supported.</div>
+</div>
+<div class="refactoring">
+  <h2>Add .dockerignore</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Introduce a .dockerignore file to exclude unnecessary files and directories from the build context</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Create a filter list for your build or packaging script that omits temporary, secret, or development-only files from being bundled into the final artifact.</div>
+</div>
+<div class="refactoring">
+  <h2>Add Metadata Labels</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Add metadata labels to provide additional context about the image, such as versioning, authorship, build information, and compliance requirements</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Decorate a class with attributes like __author__, __version__, and __description__ to communicate its provenance and usage details to other developers.</div>
+</div>
+<div class="refactoring">
+  <h2>Add Stage</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Add a new stage in the Dockerfile for testing, debugging, or intermediate processes, making it part of a multi-stage build</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Introduce an extra validation step in a workflow by adding a new method or class (e.g., TestStage) that runs tests on intermediate results before continuing to the final stage.</div>
+</div>
+<div class="refactoring">
+  <h2>Extract Copy</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>From an existing copy instruction that includes a set of files or repositories, extract a subset of files required for the container’s functionality and put them into a separate copy instruction to leverage caching</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> If you currently copy an entire directory into a project, but only a subset of files are needed for a specific component, split the copy operation into two: first copy the minimal set of common files that seldom change, then copy specialized files separately, so changes to specialized files don't invalidate the cache of common files.</div>
+</div>
+<div class="refactoring">
+  <h2>Inline Copy</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Consolidate multiple copy instructions into a single copy instruction by copying either the entire folder structure or combining multiple source paths in one instruction</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Rather than reading individual configuration files one by one, read them all together by reading the entire directory once and passing multiple file names at once, reducing repetitive operations.</div>
+</div>
+<div class="refactoring">
+  <h2>Inline ENV</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Combine multiple environment variable instructions into a single instruction by listing all variables together</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Group multiple configuration assignments into a single dictionary initialization rather than separate assignments, making the configuration easier to maintain and modify.</div>
+</div>
+<div class="refactoring">
+  <h2>Inline EXPOSE</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Combine multiple port exposure instructions into a single instruction by listing all exposed ports together</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> When specifying open ports for a server in configuration, use a single list property ports=[80, 443] rather than separate declarations for each port.</div>
+</div>
+<div class="refactoring">
+  <h2>Remove VOLUME Instruction</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Remove the VOLUME instruction from the Dockerfile when persistent storage is not required</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> If your application doesn't need to persist data between runs, remove unused storage allocation to simplify deployment and avoid unnecessary resource usage.</div>
+</div>
+<div class="refactoring">
+  <h2>Rename Variable</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Set a relevant name for an ENV or ARG variable to convey its purpose and content</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Rename a variable named x to totalPrice to make its role explicit to maintainers.</div>
+</div>
+<div class="refactoring">
+  <h2>Replace CMD with ENTRYPOINT</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Replace CMD with ENTRYPOINT to ensure the container's main executable always runs as intended, even with runtime arguments</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Instead of leaving the default behavior of a script ambiguous, define a main() function and call it explicitly when the script is executed, ensuring the program always runs the intended entry point.</div>
+</div>
+<div class="refactoring">
+  <h2>Add Persistent Volume</h2>
+  <div class="artifact">Artifact: Dockerfile</div>
+  <ul class="definition-list">
+    <li>Add a volume instruction to enable persistent data storage</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Designate a directory path in your application to persist user-generated files across restarts, ensuring that data is not lost when the application redeploys.</div>
+</div>
+<div class="refactoring">
+  <h2>Remove Variable</h2>
+  <div class="artifact">Artifact: Dockerfile & Docker-compose</div>
+  <ul class="definition-list">
+    <li>Remove unused ARG or ENV variables</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Delete unused class-level constants or environment variables that are no longer referenced to reduce clutter and prevent confusion.</div>
+</div>
+<div class="refactoring">
+  <h2>Rename Network</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Set a relevant name for the network</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Give a network configuration object a meaningful name like frontendNetwork instead of a generic net1 so that its role is obvious.</div>
+</div>
+<div class="refactoring">
+  <h2>Replace Image with Build</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Replace a static image reference with a build definition specifying the context and Dockerfile for the service</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Instead of referencing a pre-built library directly, specify how to build it from source in your build configuration, enabling customization and ensuring consistency.</div>
+</div>
+<div class="refactoring">
+  <h2>Replace Build with Image</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Replace a build definition with a static image reference to use a prebuilt image</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Instead of building a library from source on every build, reference a known good compiled artifact (like a binary or JAR file) in your configuration to speed up deployment and improve stability.</div>
+</div>
+<div class="refactoring">
+  <h2>Update Volume access</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Change the volume access mode from read-write to read-only</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Modify a configuration so that shared data files are opened in read-only mode when the application does not need to modify them, preventing accidental changes.</div>
+</div>
+<div class="refactoring">
+  <h2>Replace Bind Mounts with Named Volume</h2>
+  <div class="artifact">Artifact: Docker-compose</div>
+  <ul class="definition-list">
+    <li>Replace host-specific bind mounts with named volumes</li>
+  </ul>
+  <div class="example"><strong>Example 1:</strong> Instead of referencing absolute file system paths in your configuration, define logical storage entities with names (such as cacheData) that can be mapped to different physical locations depending on the environment, improving portability.</div>
+</div>
+</div>
+</body>
+</html>
